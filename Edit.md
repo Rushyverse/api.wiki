@@ -1,0 +1,78 @@
+Firstly, you should modify the version of the project in [gradle.properties](gradle.properties) file by changing
+the `version` property.
+
+If you want to modify the API locally and use it in your project, you need to publish it in local repository with the
+following command:
+
+```bash
+gradlew publishToMavenLocal
+```
+
+When the publication is done, you can use the API in your project using the following configuration :
+
+**Replace `{version}` by the version in the [gradle.properties](gradle.properties) file used during publish.**
+
+# Gradle (groovy)
+
+```groovy
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    api("com.github.Rushyverse:api:{version}")
+}
+```
+
+# Gradle (kotlin)
+
+```kotlin
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    api("com.github.Rushyverse:api:{version}")
+}
+```
+
+# Maven
+
+```xml
+<project>
+    <repositories>
+        <repository>
+            <id>mavenLocal</id>
+            <url>file://${user.home}/.m2/repository</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.github.Rushyverse</groupId>
+            <artifactId>api</artifactId>
+            <version>{version}</version>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+# Build
+
+To build the project, you need to use the gradle app ([gradlew.bat](gradlew.bat) for windows
+and [gradlew](gradlew) for linux).
+`gradlew` is a wrapper to run gradle command without install it on our computer.
+
+```shell
+gradlew shadowJar
+```
+
+The jar will be created in the [dedicated folder](build/libs).
+
+## Test
+
+The code is tested using JUnit and can be executed using the following command:
+
+```bash
+gradlew test
+```
