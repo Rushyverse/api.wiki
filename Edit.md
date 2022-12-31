@@ -8,11 +8,13 @@ following command:
 gradlew publishToMavenLocal
 ```
 
+# Use your new version
+
 When the publication is done, you can use the API in your project using the following configuration :
 
 **Replace `{version}` by the version in the [gradle.properties](https://github.com/Rushyverse/api/blob/main/gradle.properties) file used during publish.**
 
-# Gradle (groovy)
+## Gradle (groovy)
 
 ```groovy
 repositories {
@@ -24,7 +26,7 @@ dependencies {
 }
 ```
 
-# Gradle (kotlin)
+## Gradle (kotlin)
 
 ```kotlin
 repositories {
@@ -36,7 +38,7 @@ dependencies {
 }
 ```
 
-# Maven
+## Maven
 
 ```xml
 <project>
@@ -69,7 +71,7 @@ gradlew shadowJar
 
 The jar will be created in the build/libs folder.
 
-## Test
+# Test
 
 The code is tested using JUnit and can be executed using the following command:
 
