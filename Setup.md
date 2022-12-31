@@ -3,7 +3,7 @@ Use the version you prefer by following the tutorial on jitpack and replacing `{
 
 The newest version can be found [here: ![](https://jitpack.io/v/Rushyverse/api.svg)](https://jitpack.io/#Rushyverse/api)
 
-### Gradle (groovy)
+# Gradle (groovy)
 
 ```groovy
 repositories {
@@ -17,7 +17,7 @@ dependencies {
 }
 ```
 
-### Gradle (kotlin)
+# Gradle (kotlin)
 
 ```kotlin
 repositories {
@@ -29,7 +29,7 @@ dependencies {
 }
 ```
 
-### Maven
+# Maven
 
 ```xml
 <project>
