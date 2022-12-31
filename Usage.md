@@ -6,7 +6,7 @@ and configuration classes to load the configuration of the server.
 ***Configuration classes***
 
 The interfaces for configuration are located in
-this [package](src/main/kotlin/com/github/rushyverse/api/configuration/IConfiguration.kt).
+this [file](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/configuration/IConfiguration.kt).
 
 ```kotlin
 import com.github.rushyverse.api.configuration.BungeeCordConfiguration
@@ -73,7 +73,7 @@ class MyServer(private val configurationPath: String?) : RushyServer() {
 
 The function `start` takes a configuration class as parameter. So you need to define a configuration file in
 the `resources` folder.
-The configuration file should be named `server.conf` and use this [template](src/test/resources/server.conf).
+The configuration file should be named `server.conf` and use this [template](https://github.com/Rushyverse/api/blob/main/src/test/resources/server.conf).
 
 If in the working directory (where you launch the server) the configuration file will be created if it doesn't exist.
 However, the world folder must be added manually.
@@ -84,7 +84,7 @@ null, the configuration file will be searched in the working directory._
 # Commands
 
 In `API` class, the method `registerCommands` can be used to register
-the [implemented commands](src/main/kotlin/com/github/rushyverse/api/command) from API.
+the [implemented commands](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/command) from API.
 
 ```kotlin
 import com.github.rushyverse.api.RushyServer
@@ -102,8 +102,8 @@ class MyServer : RushyServer() {
 # Translation
 
 The `RushyServer` class offers a method to
-create [TranslationsProvider](src/main/kotlin/com/github/rushyverse/api/translation/TranslationsProvider.kt) instance
-using [resource bundle files](src/main/resources/api.properties).
+create [TranslationsProvider](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/translation/TranslationsProvider.kt) instance
+using [resource bundle files](https://github.com/Rushyverse/api/blob/main/src/main/resources/api.properties).
 
 If you want, you can override the method `createTranslationsProvider` to create your own instance
 of `TranslationsProvider`.
@@ -191,7 +191,7 @@ function, the thread is changed to the thread defined by the `coroutineScope`.
 
 # Suspend Listener
 
-The API provides functions to handle events in coroutine context through the class [EventListenerSuspend](src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
+The API provides functions to handle events in coroutine context through the class [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
 
 ```kotlin
 import com.github.rushyverse.api.listener.EventListenerSuspend
@@ -217,7 +217,7 @@ Like suspend command, the first `sender.sendMessage(...)` is executed in the thr
 event.
 After the [delay](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/delay.html)
 function,
-the thread is changed to the thread defined by the `coroutineScope` in constructor of [EventListenerSuspend](src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
+the thread is changed to the thread defined by the `coroutineScope` in constructor of [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
 
 **Note: The method `runSuspend` doesn't return value because when the current thread change, the result of the initial `run` method is expected,
 so the class always returns EventListener.Result.SUCCESS.**
