@@ -275,3 +275,44 @@ import com.github.rushyverse.api.extension.toAcquirables
 val players: List<Player> = ...
 val acquirables: AcquirableCollection<Player> = players.toAcquirables()
 ```
+
+
+# Inventory
+
+Extension functions has been added to create interaction with inventory and manage it. You can retrieve the functions [here](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/extension/InventoryExt.kt).
+
+In order to keep intact your inventory, you can lock it with the following method :
+```kt
+val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
+inv.lockItemPositions()
+```
+
+To create an interaction on a specific slot on the inventory, you can register an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java) for a slot :
+```kt
+val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
+inv.registerClickEventOnSlot(0) { player, clickedSlot, type, result -> 
+  player.sendMessage("Player has clicked on slot $clickedSlot")
+}
+```
+
+To create an interaction on a specific item on the inventory, you can register an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java) for an item :
+```kt
+val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
+val item = ItemStack.of(Material.WHITE_BANNER)
+inv.registerClickEventOnItem(item) { player, clickedSlot, type, result -> 
+  player.sendMessage("Player has clicked on the item $item")
+}
+```
+By default, to check if the item is clicked, the `equals` method is used by the `identifier` parameter. However, you can change the way to identify an item using this [type](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/item/ItemComparator.kt).
+
+You can directly use the method `addItemStack` or `setItemStack` to add an item and the click handler.
+
+Each method adding a click handler returns a custom [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java).
+So, if you want to remove the handler, you can use the use the following method :
+```kt
+val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
+val item = ItemStack.of(Material.WHITE_BANNER)
+val condition = inv.setItemStack(0, item) { player, clickedSlot, type, result -> 
+  player.sendMessage("Player has clicked on the item $item")
+}
+inv.removeCondition(condition) // The click handler is removed
