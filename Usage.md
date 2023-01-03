@@ -316,3 +316,81 @@ val condition = inv.setItemStack(0, item) { player, clickedSlot, type, result ->
   player.sendMessage("Player has clicked on the item $item")
 }
 inv.removeCondition(condition) // The click handler is removed
+```
+
+# Area
+
+Sometimes, we need to know if a player is entering or leaving an area. To allow that, we're providing several area type.
+
+Each area is defined by the [IArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/IArea.kt) interface and has an attribute containing all entities in the area from the last update called.
+An update should be made using the method `updateEntitiesInArea()`.
+
+So you understand that the system doesn't check automatically the entities to know their positions.
+
+For example, if you want update the list of entities each tick, you can listen the tick event : 
+
+```kt
+val area = CubeArea<Player>(it, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
+val globalEventHandler = MinecraftServer.getGlobalEventHandler()
+globalEventHandler.addListener(InstanceTickEvent::class.java) {
+   if(it.instance == area.instance) {
+      val (added, removed) = area.updateEntitiesInArea()
+      println("The following entities were entered: ${added.joinToString { entity -> entity.uuid.toString() }}")
+      println("The following entities were out: ${removed.joinToString { entity -> entity.uuid.toString() }}")
+      println("The following entities are in the area: ${area.entitiesInArea.joinToString { entity -> entity.uuid.toString() }}")
+   }
+}
+```
+
+An area takes an entity type. This allows you to filter the type of entity in the update method. If you only want to get players, set `Player` as the dynamic type.
+
+## Cube
+
+The [CubeArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CubeArea.kt) allows to manage people in a cube area with a minimum and maximum position in the instance.
+
+```kt
+import com.github.rushyverse.api.position.CubeArea
+
+val area = CubeArea<Entity>(instance, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
+```
+
+During the construction of the object, the order of positions in constructor doesn't have an importance. The instance will create the minimum and maximum position using the coordinates of both positions.
+
+## Sphere
+
+The [SphereArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/SphereArea.kt) allows to manage people in a sphere area based on a center position and radius.
+
+```kt
+import com.github.rushyverse.api.position.SphereArea
+
+val area = SphereArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0)
+```
+
+## Cylinder
+
+The [CylinderArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CylinderArea.kt) allows to manage people in a cylinder area based on a center position, a radius and a limit in `y` coordinate.
+
+```kt
+import com.github.rushyverse.api.position.CylinderArea
+
+val area = CylinderArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0, 0.0..100.0)
+```
+
+## Multi-area
+
+The [MultiArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/MultiArea.kt) allows to manage people through several areas.
+
+```kt
+import com.github.rushyverse.api.position.CubeArea
+import com.github.rushyverse.api.position.CylinderArea
+import com.github.rushyverse.api.position.MultiArea
+import com.github.rushyverse.api.position.SphereArea
+
+val cubeArea = CubeArea<Entity>(instance, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
+val sphereArea = SphereArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0)
+val cylinderArea = CylinderArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0, 0.0..100.0)
+
+val multiArea = MultiArea(mutableSetOf(cubeArea, sphereArea, cylinderArea))
+```
+
+You can change at any time the areas that are used by the methods : `addArea`, `removeArea` or `removeAllAreas`
