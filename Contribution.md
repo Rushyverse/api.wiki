@@ -62,7 +62,7 @@ dependencies {
 
 To build the project, you need to use the gradle app ([gradlew.bat](https://github.com/Rushyverse/api/blob/main/gradlew.bat) for windows
 and [gradlew](https://github.com/Rushyverse/api/blob/main/gradlew) for linux).
-`gradlew` is a wrapper to run gradle command without installing it on our computer.
+`gradlew` is a wrapper to run the gradle command without installing it on our computer.
 
 ```shell
 gradlew build
