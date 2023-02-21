@@ -1,8 +1,7 @@
 Firstly, you should modify the version of the project in [gradle.properties](https://github.com/Rushyverse/api/blob/main/gradle.properties) file by changing
 the `version` property.
 
-If you want to modify the API locally and use it in your project, you need to publish it in local repository with the
-following command:
+If you want to modify the API locally and use it in your project, you need to publish it in a local repository with the following command:
 
 ```bash
 gradlew publishToMavenLocal
@@ -63,10 +62,10 @@ dependencies {
 
 To build the project, you need to use the gradle app ([gradlew.bat](https://github.com/Rushyverse/api/blob/main/gradlew.bat) for windows
 and [gradlew](https://github.com/Rushyverse/api/blob/main/gradlew) for linux).
-`gradlew` is a wrapper to run gradle command without install it on our computer.
+`gradlew` is a wrapper to run gradle command without installing it on our computer.
 
 ```shell
-gradlew shadowJar
+gradlew build
 ```
 
 The jar will be created in the build/libs folder.
