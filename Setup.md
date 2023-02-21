@@ -1,4 +1,4 @@
-You can find the artifact on [Jitpack](https://jitpack.io/#UniverseProject/data-service).
+You can find the artifact on [Jitpack](https://jitpack.io/#Rushyverse/api).
 Use the version you prefer by following the tutorial on jitpack and replacing `{version}` below.
 
 The newest version can be found [here ![](https://jitpack.io/v/Rushyverse/api.svg)](https://jitpack.io/#Rushyverse/api)
