@@ -34,7 +34,7 @@ data class MyServerConfiguration(
 
 If when you start your application, you have an error like this:
 
-**Your current kotlinx.serialization core version is too low, while current Kotlin compiler plugin 1.7.22 requires at
+**Your current kotlinx.serialization core version is too low, while the current Kotlin compiler plugin 1.7.22 requires at
 least 1.0-M1-SNAPSHOT. Please update your kotlinx.serialization runtime dependency.**
 
 You need to suppress the warning by adding `@Suppress("PROVIDED_RUNTIME_TOO_LOW")` on the class.
@@ -71,15 +71,14 @@ class MyServer(private val configurationPath: String?) : RushyServer() {
 
 # Configuration
 
-The function `start` takes a configuration class as parameter. So you need to define a configuration file in
+The function `start` takes a configuration class as a parameter. So you need to define a configuration file in
 the `resources` folder.
 The configuration file should be named `server.conf` and use this [template](https://github.com/Rushyverse/api/blob/main/src/test/resources/server.conf).
 
 If in the working directory (where you launch the server) the configuration file will be created if it doesn't exist.
 However, the world folder must be added manually.
 
-_The method `start` takes a string as parameter. This string is the path to the configuration file. If the string is
-null, the configuration file will be searched in the working directory._
+_The method `start` takes a string as a parameter. This string is the path to the configuration file. If the string is null, the configuration file will be searched in the working directory._
 
 # Commands
 
@@ -105,7 +104,7 @@ The `RushyServer` class offers a method to
 create [TranslationsProvider](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/translation/TranslationsProvider.kt) instance
 using [resource bundle files](https://github.com/Rushyverse/api/blob/main/src/main/resources/api.properties).
 
-If you want, you can override the method `createTranslationsProvider` to create your own instance
+If you want, you can override the method `createTranslationsProvider` to create your instance
 of `TranslationsProvider`.
 
 ```kotlin
@@ -117,9 +116,9 @@ class MyServer : RushyServer() {
         start<MyConfiguration>(configurationPath) {
             // Register "myBundle" resource bundle and the API resource bundle
             val translationsProvider = createTranslationsProvider(listOf(API.BUNDLE_API, "myBundle"))
-            // Get the value of "myKey" for english language
+            // Get the value of "myKey" for English language
             println(translationsProvider.translate("myKey", SupportedLanguage.ENGLISH.locale, "myBundle"))
-            // Get the value of "myKey2" for english language with parameters
+            // Get the value of "myKey2" for English language with parameters
             println(
                 translationsProvider.translate(
                     "myKey2",
@@ -135,7 +134,7 @@ class MyServer : RushyServer() {
 
 # Suspend Command
 
-The API provides functions to execute command in coroutine context.
+The API provides functions to execute commands in coroutine context.
 
 ```kotlin
 import com.github.rushyverse.api.extension.addConditionalSyntaxSuspend
@@ -177,8 +176,8 @@ class MyCommand : Command("mycommand") {
 ```
 
 As you can see, the `setDefaultExecutorSuspend`, `addSyntaxSuspend` and `addConditionalSyntaxSuspend` methods are
-extensions of `Command` class.
-These methods allow you to execute the command in coroutine context if needed.
+extensions of the `Command` class.
+These methods allow you to execute the command in a coroutine context if needed.
 
 In the example above, the first `sender.sendMessage(...)` is executed in the thread used by Minestom to execute the
 command.
@@ -217,9 +216,9 @@ Like suspend command, the first `sender.sendMessage(...)` is executed in the thr
 event.
 After the [delay](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/delay.html)
 function,
-the thread is changed to the thread defined by the `coroutineScope` in constructor of [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
+the thread is changed to the thread defined by the `coroutineScope` in the constructor of [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
 
-**Note: The method `runSuspend` doesn't return value because when the current thread change, the result of the initial `run` method is expected,
+**Note: The method `runSuspend` doesn't return a value because when the current thread change, the result of the initial `run` method is expected,
 so the class always returns EventListener.Result.SUCCESS.**
 
 You can also add a new listener to the event bus using the `addSuspendListener` method.
@@ -236,7 +235,7 @@ MinecraftServer.getGlobalEventHandler().addListenerSuspend<PlayerSpawnEvent> {
 # Acquirable
 
 Minestom provides the [Acquirable API](https://wiki.minestom.net/thread-architecture/acquirable-api).
-In order to simplify the use of these components, we provide some extensions.
+To simplify the use of these components, we provide some extensions.
 
 ```kotlin
 import com.github.rushyverse.api.extension.acquirable
@@ -245,7 +244,7 @@ val player: Player = ...
 player.acquirable // to retrieve the Acquirable instance
 ```
 
-When you need to synchronize the access to an entity, you can use `sync` and `async` methods.
+When you need to synchronize access to an entity, you can use the `sync` and `async` methods.
 
 ```kotlin
 import com.github.rushyverse.api.extension.sync
@@ -262,7 +261,7 @@ player.sync {
 
 player.async {
     // The acquirable instance is locked here
-    // This code is executed in the thread defined by the scope sent in parameter (optional)
+    // This code is executed in the thread defined by the scope sent in parameters (optional)
     player.sendMessage("In async ${Thread.currentThread().name}")
 }
 ```
@@ -279,9 +278,9 @@ val acquirables: AcquirableCollection<Player> = players.toAcquirables()
 
 # Inventory
 
-Extension functions has been added to create interaction with inventory and manage it. You can retrieve the functions [here](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/extension/InventoryExt.kt).
+Extension functions have been added to create interaction with inventory and manage it. You can retrieve the functions [here](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/extension/InventoryExt.kt).
 
-In order to keep intact your inventory, you can lock it with the following method :
+To keep intact your inventory, you can lock it with the following method :
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
 inv.lockItemPositions()
@@ -305,10 +304,10 @@ inv.registerClickEventOnItem(item) { player, clickedSlot, type, result ->
 ```
 By default, to check if the item is clicked, the `equals` method is used by the `identifier` parameter. However, you can change the way to identify an item using this [type](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/item/ItemComparator.kt).
 
-You can directly use the method `addItemStack` or `setItemStack` to add an item and the click handler.
+You can use the method `addItemStack` or `setItemStack` to add an item and the click handler.
 
 Each method adding a click handler returns a custom [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java).
-So, if you want to remove the handler, you can use the use the following method :
+So, if you want to remove the handler, you can use the following method :
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
 val item = ItemStack.of(Material.WHITE_BANNER)
@@ -320,14 +319,14 @@ inv.removeCondition(condition) // The click handler is removed
 
 # Area
 
-Sometimes, we need to know if a player is entering or leaving an area. To allow that, we're providing several area type.
+Sometimes, we must know if a player is entering or leaving an area. To allow that, we're providing several area types.
 
 Each area is defined by the [IArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/IArea.kt) interface and has an attribute containing all entities in the area from the last update called.
 An update should be made using the method `updateEntitiesInArea()`.
 
 So you understand that the system doesn't check automatically the entities to know their positions.
 
-For example, if you want update the list of entities each tick, you can listen the tick event : 
+For example, if you want to update the list of entities for each tick, you can listen the tick event : 
 
 ```kt
 val area = CubeArea<Player>(it, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
@@ -346,7 +345,7 @@ An area takes an entity type. This allows you to filter the type of entity in th
 
 ## Cube
 
-The [CubeArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CubeArea.kt) allows to manage people in a cube area with a minimum and maximum position in the instance.
+The [CubeArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CubeArea.kt) allows managing people in a cube area with a minimum and maximum position in the instance.
 
 ```kt
 import com.github.rushyverse.api.position.CubeArea
@@ -354,11 +353,11 @@ import com.github.rushyverse.api.position.CubeArea
 val area = CubeArea<Entity>(instance, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
 ```
 
-During the construction of the object, the order of positions in constructor doesn't have an importance. The instance will create the minimum and maximum position using the coordinates of both positions.
+During the construction of the object, the order of positions in the constructor doesn't have importance. The instance will create the minimum and maximum positions using the coordinates of both positions.
 
 ## Sphere
 
-The [SphereArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/SphereArea.kt) allows to manage people in a sphere area based on a center position and radius.
+The [SphereArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/SphereArea.kt) allows managing people in a sphere area based on a center position and radius.
 
 ```kt
 import com.github.rushyverse.api.position.SphereArea
@@ -368,7 +367,7 @@ val area = SphereArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0)
 
 ## Cylinder
 
-The [CylinderArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CylinderArea.kt) allows to manage people in a cylinder area based on a center position, a radius and a limit in `y` coordinate.
+The [CylinderArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CylinderArea.kt) allows managing people in a cylinder area based on a center position, a radius and a limit in `y` coordinate.
 
 ```kt
 import com.github.rushyverse.api.position.CylinderArea
@@ -378,7 +377,7 @@ val area = CylinderArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0, 0.0..100.0)
 
 ## Multi-area
 
-The [MultiArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/MultiArea.kt) allows to manage people through several areas.
+The [MultiArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/MultiArea.kt) allows managing people through several areas.
 
 ```kt
 import com.github.rushyverse.api.position.CubeArea
