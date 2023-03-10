@@ -393,3 +393,139 @@ val multiArea = MultiArea(mutableSetOf(cubeArea, sphereArea, cylinderArea))
 ```
 
 You can change at any time the areas that are used by the methods : `addArea`, `removeArea` or `removeAllAreas`
+
+# NPC
+
+Although Minestom offers the FakePlayers, this object can be huge for your need and can only support Player entity.
+To resolve this problem, we defined
+an [NPC entity](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/entity/NPCEntity.kt)
+to have an NPC of any entity type.
+
+## Trigger
+
+Some triggers can be added to the NPC to make it more interactive.
+
+### Click
+
+You can add a click trigger to the NPC to make it interact with the player when he clicks on it.
+
+To register a click trigger, you need to register an event node
+from [NPCListenerBuilder](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/NPCListenerBuilder.kt)
+using the function `createEventNode()`.
+
+````kotlin
+import com.github.rushyverse.api.entity.NPCEntity
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import net.minestom.server.entity.EntityType
+import net.minestom.server.event.player.PlayerEntityInteractEvent
+
+val instance = MinecraftServer.getInstanceManager().getInstances().first()
+val pos = Pos(0.0, 0.0, 0.0)
+
+val npc = object : NPCEntity(
+    type = EntityType.CREEPER,
+    areaTrigger = null, // optional
+    uuid = UUID.randomUUID() // optional
+) {
+    override fun onInteract(event: PlayerEntityInteractEvent) {
+        val player = event.player
+        player.sendMessage("Hello, ${player.username}!")
+    }
+}
+
+npc.setInstance(instance).thenAccept {
+    npc.refreshPosition(pos)
+    npc.spawn()
+}
+
+// Add listener for interact event
+MinecraftServer.getGlobalEventHandler().addChild(
+    NPCListenerBuilder.createEventNode()
+)
+````
+
+When a player clicks on the NPC, the function `onInteract()` will be called.
+
+### Area
+
+You can add an area trigger to the NPC to make it interact with the player when he enters or leaves the area.
+
+The area is defined in the constructor of the NPC entity. For all the available areas, see the Area section.
+
+The update of the area is done each tick (when the entity is updated).
+
+````kotlin
+import com.github.rushyverse.api.entity.NPCEntity
+import com.github.rushyverse.api.position.SphereArea
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import net.minestom.server.entity.EntityType
+import net.minestom.server.entity.Player
+import java.util.*
+
+val instance = MinecraftServer.getInstanceManager().getInstances().first()
+val pos = Pos(0.0, 0.0, 0.0)
+
+val npc = object : NPCEntity(
+    type = EntityType.ZOMBIE,
+    areaTrigger = SphereArea(instance, pos, 10.0)
+) {
+    override fun onEnterArea(player: Player) {
+        player.sendMessage("You entered the area!")
+    }
+
+    override fun onLeaveArea(player: Player) {
+        player.sendMessage("You left the area!")
+    }
+}
+
+npc.setInstance(instance).thenAccept {
+    npc.refreshPosition(pos)
+    npc.spawn()
+}
+````
+
+## Utility functions
+
+### Look the nearest player
+
+You can make the NPC look at the nearest player using the function `lookNearestPlayer()`.
+
+However, this function is not called automatically and needs an area trigger to work.
+
+Each call to `lookNearestPlayer()` the function will select the nearest player in the area and will look the NPC at him.
+
+````kotlin
+import com.github.rushyverse.api.entity.NPCEntity
+import com.github.rushyverse.api.position.SphereArea
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import net.minestom.server.entity.EntityType
+import net.minestom.server.entity.Player
+import java.util.*
+
+val instance = MinecraftServer.getInstanceManager().getInstances().first()
+val pos = Pos(0.0, 0.0, 0.0)
+
+val npc = object : NPCEntity(
+    type = EntityType.CAT,
+    areaTrigger = SphereArea(instance, pos, 10.0)
+) {
+    override fun tick(time: Long) {
+        super.tick(time)
+        // Will look at the nearest player
+        lookNearestPlayer()
+    }
+}
+
+npc.setInstance(instance).thenAccept {
+    npc.refreshPosition(pos)
+    npc.spawn()
+}
+````
+
+## Player NPC
+
+TODO
+
