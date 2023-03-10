@@ -527,5 +527,62 @@ npc.setInstance(instance).thenAccept {
 
 ## Player NPC
 
-TODO
+You can also create a NPC that is similar to a player.
+A Player NPC entity needs more information than a normal NPC entity.
 
+* The `name` parameter is used to set the name of the NPC.
+* The `properties` parameter is used to set the skin of the NPC (or other properties).
+* The `inTabList` parameter is used to set if the NPC is visible in the tab list.
+
+````kotlin
+import com.github.rushyverse.api.entity.PlayerNPCEntity
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import java.util.*
+
+val instance = MinecraftServer.getInstanceManager().getInstances().first()
+val pos = Pos(0.0, 0.0, 0.0)
+
+val npc = PlayerNPCEntity(
+    name = "My_Player_NPC",
+    properties = emptyList(), // optional
+    areaTrigger = null, // optional
+    uuid = UUID.randomUUID(), // optional
+    inTabList = false  // optional
+)
+
+npc.setInstance(instance).thenAccept { 
+    npc.refreshPosition(pos)
+    npc.spawn()
+}
+````
+
+A Player NPC entity is also an NPCEntity, so you can use the same functions as an NPCEntity.
+
+Here is an example of a Player NPC entity with a skin.
+
+````kotlin
+import com.github.rushyverse.api.entity.PlayerNPCEntity
+import com.github.rushyverse.api.extension.AddPlayerTextureProperty
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import net.minestom.server.entity.PlayerSkin
+import java.util.*
+
+val playerSkin = PlayerSkin.fromUsername("Notch")!!
+
+val instance = MinecraftServer.getInstanceManager().getInstances().first()
+val pos = Pos(0.0, 0.0, 0.0)
+
+val npc = PlayerNPCEntity(
+    name = "My_Player_NPC",
+    properties = listOf(
+        AddPlayerTextureProperty(playerSkin.textures(), playerSkin.signature()),
+    )
+)
+
+npc.setInstance(instance).thenAccept {
+    npc.refreshPosition(pos)
+    npc.spawn()
+}
+````
