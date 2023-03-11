@@ -34,7 +34,8 @@ data class MyServerConfiguration(
 
 If when you start your application, you have an error like this:
 
-**Your current kotlinx.serialization core version is too low, while the current Kotlin compiler plugin 1.7.22 requires at
+**Your current kotlinx.serialization core version is too low, while the current Kotlin compiler plugin 1.7.22 requires
+at
 least 1.0-M1-SNAPSHOT. Please update your kotlinx.serialization runtime dependency.**
 
 You need to suppress the warning by adding `@Suppress("PROVIDED_RUNTIME_TOO_LOW")` on the class.
@@ -73,17 +74,86 @@ class MyServer(private val configurationPath: String?) : RushyServer() {
 
 The function `start` takes a configuration class as a parameter. So you need to define a configuration file in
 the `resources` folder.
-The configuration file should be named `server.conf` and use this [template](https://github.com/Rushyverse/api/blob/main/src/test/resources/server.conf).
+The configuration file should be named `server.conf` and use
+this [template](https://github.com/Rushyverse/api/blob/main/src/test/resources/server.conf).
 
 If in the working directory (where you launch the server) the configuration file will be created if it doesn't exist.
 However, the world folder must be added manually.
 
-_The method `start` takes a string as a parameter. This string is the path to the configuration file. If the string is null, the configuration file will be searched in the working directory._
+_The method `start` takes a string as a parameter. This string is the path to the configuration file. If the string is
+null, the configuration file will be searched in the working directory._
+
+## Custom Hocon reader
+
+Using
+the [Hocon configuration reader](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/configuration/HoconConfigurationReader.kt)
+it could be useful to add custom deserializers.
+
+To do this, you can create your own instance of the reader with
+specific [Hocon](https://github.com/Kotlin/kotlinx.serialization/blob/master/formats/hocon/src/main/kotlin/kotlinx/serialization/hocon/Hocon.kt)
+instance.
+
+````kotlin
+import com.github.rushyverse.api.RushyServer
+import com.github.rushyverse.api.configuration.HoconConfigurationReader
+import com.github.rushyverse.api.configuration.IConfigurationReader
+import com.github.rushyverse.api.serializer.PosSerializer
+import kotlinx.serialization.hocon.Hocon
+import kotlinx.serialization.modules.SerializersModule
+import net.minestom.server.coordinate.Pos
+import kotlin.reflect.KClass
+
+fun main(args: Array<String>) {
+    MyServer(args.firstOrNull()).start()
+}
+
+class MyServer(private val configuration: String?) : RushyServer() {
+
+    override suspend fun start() {
+        start<MyConfiguration>(configuration) {
+
+        }
+    }
+
+    override suspend fun <T : Any> loadConfiguration(clazz: KClass<T>, configFile: String?): T {
+        val file = IConfigurationReader.getOrCreateConfigurationFile(configFile)
+        return HoconConfigurationReader(
+            Hocon {
+                serializersModule = SerializersModule {
+                    contextual(Pos::class, PosSerializer)
+                }
+            }
+        ).readConfigurationFile(clazz, file)
+    }
+}
+````
+
+## Custom configuration reader
+
+By default,
+a [Hocon configuration reader](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/configuration/HoconConfigurationReader.kt)
+is used to read the configuration from a `.conf` file.
+
+However, if you need to read another type of file, you can create your configuration reader and override the
+method `loadConfiguration` in your server class.
+
+```kotlin
+import com.github.rushyverse.api.RushyServer
+
+class MyServer : RushyServer() {
+
+    override suspend fun <T : Any> loadConfiguration(clazz: KClass<T>, configFile: String?): T {
+        // Load your configuration here
+        return super.loadConfiguration(clazz, configFile)
+    }
+}
+```
 
 # Commands
 
 In `API` class, the method `registerCommands` can be used to register
-the [implemented commands](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/command) from API.
+the [implemented commands](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/command)
+from API.
 
 ```kotlin
 import com.github.rushyverse.api.RushyServer
@@ -91,7 +161,7 @@ import com.github.rushyverse.api.RushyServer
 class MyServer : RushyServer() {
 
     override suspend fun start() {
-        start<MyConfiguration>(configurationPath) {
+        start<MyConfiguration> {
             API.registerCommands()
         }
     }
@@ -101,7 +171,8 @@ class MyServer : RushyServer() {
 # Translation
 
 The `RushyServer` class offers a method to
-create [TranslationsProvider](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/translation/TranslationsProvider.kt) instance
+create [TranslationsProvider](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/translation/TranslationsProvider.kt)
+instance
 using [resource bundle files](https://github.com/Rushyverse/api/blob/main/src/main/resources/api.properties).
 
 If you want, you can override the method `createTranslationsProvider` to create your instance
@@ -134,7 +205,7 @@ class MyServer : RushyServer() {
 
 # Suspend Command
 
-The API provides functions to execute commands in coroutine context.
+The API provides functions to execute commands in a coroutine context.
 
 ```kotlin
 import com.github.rushyverse.api.extension.addConditionalSyntaxSuspend
@@ -190,7 +261,8 @@ function, the thread is changed to the thread defined by the `coroutineScope`.
 
 # Suspend Listener
 
-The API provides functions to handle events in coroutine context through the class [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
+The API provides functions to handle events in a coroutine context through the
+class [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
 
 ```kotlin
 import com.github.rushyverse.api.listener.EventListenerSuspend
@@ -216,9 +288,11 @@ Like suspend command, the first `sender.sendMessage(...)` is executed in the thr
 event.
 After the [delay](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/delay.html)
 function,
-the thread is changed to the thread defined by the `coroutineScope` in the constructor of [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
+the thread is changed to the thread defined by the `coroutineScope` in the constructor
+of [EventListenerSuspend](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/listener/EventListenerSuspend.kt).
 
-**Note: The method `runSuspend` doesn't return a value because when the current thread change, the result of the initial `run` method is expected,
+**Note: The method `runSuspend` doesn't return a value because when the current thread change, the result of the
+initial `run` method is expected,
 so the class always returns EventListener.Result.SUCCESS.**
 
 You can also add a new listener to the event bus using the `addSuspendListener` method.
@@ -275,44 +349,59 @@ val players: List<Player> = ...
 val acquirables: AcquirableCollection<Player> = players.toAcquirables()
 ```
 
-
 # Inventory
 
-Extension functions have been added to create interaction with inventory and manage it. You can retrieve the functions [here](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/extension/InventoryExt.kt).
+Extension functions have been added to create interaction with inventory and manage it. You can retrieve the
+functions [here](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/extension/InventoryExt.kt).
 
 To keep intact your inventory, you can lock it with the following method :
+
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
 inv.lockItemPositions()
 ```
 
-To create an interaction on a specific slot on the inventory, you can register an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java) for a slot :
+**For all inventory extension functions, there is a `suspend` version. For this, you just have to add the
+suffix _Suspend_ for each method.**
+
+To create an interaction on a specific slot in the inventory, you can register
+an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java)
+for a slot :
+
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
-inv.registerClickEventOnSlot(0) { player, clickedSlot, type, result -> 
-  player.sendMessage("Player has clicked on slot $clickedSlot")
+inv.registerClickEventOnSlot(0) { player, clickedSlot, type, result ->
+    player.sendMessage("Player has clicked on slot $clickedSlot")
 }
 ```
 
-To create an interaction on a specific item on the inventory, you can register an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java) for an item :
+To create an interaction on a specific item in the inventory, you can register
+an [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java)
+for an item :
+
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
 val item = ItemStack.of(Material.WHITE_BANNER)
-inv.registerClickEventOnItem(item) { player, clickedSlot, type, result -> 
-  player.sendMessage("Player has clicked on the item $item")
+inv.registerClickEventOnItem(item) { player, clickedSlot, type, result ->
+    player.sendMessage("Player has clicked on the item $item")
 }
 ```
-By default, to check if the item is clicked, the `equals` method is used by the `identifier` parameter. However, you can change the way to identify an item using this [type](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/item/ItemComparator.kt).
+
+By default, to check if the item is clicked, the `equals` method is used by the `identifier` parameter. However, you can
+change the way to identify an item using
+this [type](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/item/ItemComparator.kt).
 
 You can use the method `addItemStack` or `setItemStack` to add an item and the click handler.
 
-Each method adding a click handler returns a custom [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java).
+Each method adding a click handler returns a
+custom [InventoryCondition](https://github.com/Minestom/Minestom/blob/4f05887f3293945dfa89d730dfa8ac166a7f415f/src/main/java/net/minestom/server/inventory/condition/InventoryCondition.java).
 So, if you want to remove the handler, you can use the following method :
+
 ```kt
 val inv = Inventory(InventoryType.CHEST_1_ROW, "Test")
 val item = ItemStack.of(Material.WHITE_BANNER)
-val condition = inv.setItemStack(0, item) { player, clickedSlot, type, result -> 
-  player.sendMessage("Player has clicked on the item $item")
+val condition = inv.setItemStack(0, item) { player, clickedSlot, type, result ->
+    player.sendMessage("Player has clicked on the item $item")
 }
 inv.removeCondition(condition) // The click handler is removed
 ```
@@ -321,31 +410,35 @@ inv.removeCondition(condition) // The click handler is removed
 
 Sometimes, we must know if a player is entering or leaving an area. To allow that, we're providing several area types.
 
-Each area is defined by the [IArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/IArea.kt) interface and has an attribute containing all entities in the area from the last update called.
+Each area is defined by
+the [IArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/IArea.kt)
+interface and has an attribute containing all entities in the area from the last update called.
 An update should be made using the method `updateEntitiesInArea()`.
 
 So you understand that the system doesn't check automatically the entities to know their positions.
 
-For example, if you want to update the list of entities for each tick, you can listen the tick event : 
+For example, if you want to update the list of entities for each tick, you can listen to the tick event :
 
 ```kt
 val area = CubeArea<Player>(it, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
 val globalEventHandler = MinecraftServer.getGlobalEventHandler()
 globalEventHandler.addListener(InstanceTickEvent::class.java) {
-   if(it.instance == area.instance) {
-      val (added, removed) = area.updateEntitiesInArea()
-      println("The following entities were entered: ${added.joinToString { entity -> entity.uuid.toString() }}")
-      println("The following entities were out: ${removed.joinToString { entity -> entity.uuid.toString() }}")
-      println("The following entities are in the area: ${area.entitiesInArea.joinToString { entity -> entity.uuid.toString() }}")
-   }
+    if (it.instance == area.instance) {
+        val (added, removed) = area.updateEntitiesInArea()
+        println("The following entities were entered: ${added.joinToString { entity -> entity.uuid.toString() }}")
+        println("The following entities were out: ${removed.joinToString { entity -> entity.uuid.toString() }}")
+        println("The following entities are in the area: ${area.entitiesInArea.joinToString { entity -> entity.uuid.toString() }}")
+    }
 }
 ```
 
-An area takes an entity type. This allows you to filter the type of entity in the update method. If you only want to get players, set `Player` as the dynamic type.
+An area takes an entity type. This allows you to filter the type of entity in the update method. If you only want to get
+players, set `Player` as the dynamic type.
 
 ## Cube
 
-The [CubeArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CubeArea.kt) allows managing people in a cube area with a minimum and maximum position in the instance.
+The [CubeArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CubeArea.kt)
+allows managing people in a cube area with a minimum and maximum position in the instance.
 
 ```kt
 import com.github.rushyverse.api.position.CubeArea
@@ -353,11 +446,13 @@ import com.github.rushyverse.api.position.CubeArea
 val area = CubeArea<Entity>(instance, Pos(0.0, 0.0, 0.0), Pos(10.0, 10.0, 10.0))
 ```
 
-During the construction of the object, the order of positions in the constructor doesn't have importance. The instance will create the minimum and maximum positions using the coordinates of both positions.
+During the construction of the object, the order of positions in the constructor doesn't have importance. The instance
+will create the minimum and maximum positions using the coordinates of both positions.
 
 ## Sphere
 
-The [SphereArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/SphereArea.kt) allows managing people in a sphere area based on a center position and radius.
+The [SphereArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/SphereArea.kt)
+allows managing people in a sphere area based on a center position and radius.
 
 ```kt
 import com.github.rushyverse.api.position.SphereArea
@@ -367,7 +462,8 @@ val area = SphereArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0)
 
 ## Cylinder
 
-The [CylinderArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CylinderArea.kt) allows managing people in a cylinder area based on a center position, a radius and a limit in `y` coordinate.
+The [CylinderArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/CylinderArea.kt)
+allows managing people in a cylinder area based on a center position, a radius and a limit in the `y` coordinate.
 
 ```kt
 import com.github.rushyverse.api.position.CylinderArea
@@ -377,7 +473,8 @@ val area = CylinderArea<Entity>(it, Pos(0.0, 0.0, 0.0), 5.0, 0.0..100.0)
 
 ## Multi-area
 
-The [MultiArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/MultiArea.kt) allows managing people through several areas.
+The [MultiArea](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/position/MultiArea.kt)
+allows managing people through several areas.
 
 ```kt
 import com.github.rushyverse.api.position.CubeArea
@@ -396,7 +493,7 @@ You can change at any time the areas that are used by the methods : `addArea`, `
 
 # NPC
 
-Although Minestom offers the FakePlayers, this object can be huge for your need and can only support Player entity.
+Although Minestom offers the FakePlayers, this object can be huge for your need and can only support the Player entity.
 To resolve this problem, we defined
 an [NPC entity](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/entity/NPCEntity.kt)
 to have an NPC of any entity type.
@@ -488,13 +585,13 @@ npc.setInstance(instance).thenAccept {
 
 ## Utility functions
 
-### Look the nearest player
+### Look at the nearest player
 
 You can make the NPC look at the nearest player using the function `lookNearestPlayer()`.
 
 However, this function is not called automatically and needs an area trigger to work.
 
-Each call to `lookNearestPlayer()` the function will select the nearest player in the area and will look the NPC at him.
+With each call to `lookNearestPlayer()` the function will select the nearest player in the area and will look at the NPC at him.
 
 ````kotlin
 import com.github.rushyverse.api.entity.NPCEntity
@@ -527,7 +624,7 @@ npc.setInstance(instance).thenAccept {
 
 ## Player NPC
 
-You can also create a NPC that is similar to a player.
+You can also create an NPC that is similar to a player.
 A Player NPC entity needs more information than a normal NPC entity.
 
 * The `name` parameter is used to set the name of the NPC.
@@ -551,7 +648,7 @@ val npc = PlayerNPCEntity(
     inTabList = false  // optional
 )
 
-npc.setInstance(instance).thenAccept { 
+npc.setInstance(instance).thenAccept {
     npc.refreshPosition(pos)
     npc.spawn()
 }
@@ -586,3 +683,47 @@ npc.setInstance(instance).thenAccept {
     npc.spawn()
 }
 ````
+
+# Image
+
+If you need to display an image in the world, you can
+use [MapImage](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/image/MapImage.kt).
+
+The image is displayed on item frames. **One item frame = 128x128 pixels**. So, if you want to display an image on 4
+item frames, the resolution of the image must be 256x256 pixels.
+
+## How work
+
+The object has two principal functions :
+
+- `loadImageAsPackets` should be called first to load the image's data.
+  Will load a list of packets that can be sent to the player.
+
+- `createItemFrames` should be called after the loading of the image's data.
+  Will create the item frames on the world to display the image.
+
+````kotlin
+import com.github.rushyverse.api.image.MapImage
+import net.minestom.server.MinecraftServer
+import net.minestom.server.coordinate.Pos
+import net.minestom.server.entity.metadata.other.ItemFrameMeta
+import java.io.File
+import javax.imageio.ImageIO
+
+val instance = MinecraftServer.getInstanceManager().instances.first()
+val pos = Pos(0.0, 150.0, 0.0)
+val orientation = ItemFrameMeta.Orientation.NORTH
+val image = ImageIO.read(File("file.png"))
+
+val mapImage = MapImage()
+mapImage.loadImageAsPackets(image)
+mapImage.createItemFrames(instance, pos, orientation)
+````
+
+With
+your [MapImage](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/github/rushyverse/api/image/MapImage.kt)
+instance,
+you will be able to get the packets to send to the player and the item frames created.
+
+Also, to simplify the loading of the image's data, you can use the function `loadImageAsPacketsFromResources` with a
+file path based on the resources folder, or the function `loadImageAsPacketsFromInputStream` with an `InputStream`.
