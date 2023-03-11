@@ -692,8 +692,6 @@ use [MapImage](https://github.com/Rushyverse/api/blob/main/src/main/kotlin/com/g
 The image is displayed on item frames. **One item frame = 128x128 pixels**. So, if you want to display an image on 4
 item frames, the resolution of the image must be 256x256 pixels.
 
-## How work
-
 The object has two principal functions :
 
 - `loadImageAsPackets` should be called first to load the image's data.
